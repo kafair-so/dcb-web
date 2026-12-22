@@ -12,3 +12,4 @@
 :root{font-family:"DCB Noto Sans Thai","Noto Sans Thai","Leelawadee UI",Tahoma,system-ui,sans-serif}
 @media(min-width:801px){.workspace aside{max-height:calc(100vh - 76px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}}
 @media(max-width:800px){.workspace aside{max-height:none;overflow:visible}}
+.file-card.file-selected{background:var(--soft);border:2px solid var(--accent)}.file-card.file-selected .module-icon{background:var(--teal);color:#fff;font-weight:900}.file-meta{display:grid;gap:4px;overflow-wrap:anywhere;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:10px 12px}.file-card .section-head{margin-bottom:0}.file-card.file-empty{border:2px dashed var(--line)}.file-card [type=file][hidden]{display:none}
