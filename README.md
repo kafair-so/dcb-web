@@ -1,19 +1,13 @@
-# dCB · d-Learning Course Builder
-**Public frontend preview only — no backend, AI, authentication or d-Learning connection.** This repository contains an interface for reviewing the planned workflow, not a production platform.
-
-## Launch
-Serve this directory as a static site (e.g. GitHub Pages from the repository root). All assets use relative paths. No installation, account, API key, or external service is required. For a local preview, run `python -m http.server 8080` in this directory and open `http://127.0.0.1:8080/`.
-
-## What works
-- Thai/English, light/dark theme, collapsible navigation with component subpages.
-- Blank project creation, rename, archive, delete, and browser-local metadata backup/import.
-- Select **synthetic PDFs only**; this only validates the PDF header/size and stores filename/size metadata locally. It does not retain file bytes or read teaching content.
-- Slide style settings and style-only sample preview, with bundled open-license Noto Thai fonts and license.
-- Explore plan mapping and component screens without invented outcomes, generated artifacts, or course fixtures.
-- Explore an explicitly simulated import workflow, without any LMS action.
-- Download a local issue report; no automatic message is sent.
-
-## Safety and scope
-There is no backend or external network request; the page CSP blocks connection requests. Do not enter actual institutional documents, personal data, passwords, or secrets into the public preview. Project metadata is saved in local browser storage and can be removed through the project list or browser settings. Exported JSON contains only preview project metadata, not files. In browsers that disable local storage, metadata is session-only; download a backup before closing the page.
-
-Production AI, parsing, lesson content, assessment, confirmation and import are deliberately unavailable. No data is sent into d-Learning. Fonts are distributed with their accompanying license in `fonts/LICENSE.txt`.
+# dCB – browser-local PDF extraction (public preview)
+This is a public GitHub Pages frontend, **not a private or authenticated service**. It reads text-layer PDFs locally using bundled PDF.js and shows source metadata, official CLO, 15-week schedule and TQF/schedule conflicts. AI generation, outcome mapping, artifact creation, final instructor confirmation and live d-Learning actions remain disabled. No backend, API keys or billing.
+ 
+## Use
+Serve this directory at /dcb-web/ (repository root on GitHub Pages). All asset/module/worker/font paths are relative. For local testing: `python -m http.server 8080`, then open this directory's URL. Browser must support module workers and Web Crypto. Select two text-layer PDFs, maximum 10 MiB each. The parser does not OCR scanned images or invent missing fields; resolve discrepancies manually. The plan screen shows source data, not generated CLO/LO/SLO/KSEC/Bloom.
+ 
+## Metadata and privacy
+Use fictional or non-sensitive public documents only. Do not enter actual internal university documents, personal information, passwords or secrets. CSP blocks outgoing connections (connect-src none); the PDF worker and assets are self-hosted. PDFs and extracted text/provenance exist only in the open tab's memory. The original public project metadata storage key remains compatible: old project names, timestamps, filenames/sizes, archive state and slide settings are preserved. Reload/import retains metadata only; reselect source PDFs to parse again. Metadata backup excludes extracted content and file bytes. Browser storage is not encrypted and public Pages repositories may share an origin: avoid shared computers and clear metadata through the project list or browser settings.
+ 
+## Licenses
+Bundled PDF.js from Mozilla is distributed under Apache-2.0; see vendor/PDFJS-LICENSE. Included Noto Thai fonts are under the accompanying SIL Open Font License: fonts/LICENSE.txt. No stock images, private teaching files or test fixtures are included.
+ 
+No AI inference or actual production is enabled by this release. No record is sent to d-Learning.
