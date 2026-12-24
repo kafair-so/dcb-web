@@ -4,6 +4,7 @@ import {mergeCourseSources} from './merged-course.mjs';
 const $=id=>document.getElementById(id);
 const e=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const allowed=new Set(['156dd93dfba3231b1dd7c976a29b11d1203cc44309ff87a0661eb6772189b73f:bbc410aa41eab79e3ea429e7b6678888e52fc75fd23d50a47d3a7b7f9215848c','384efa5644ca5d224ba596236381fd941a28699d5fdcada3f94eb16be855f794:12c2f2b97dea3a0f0dd7a5611400cbadb9985ac395e2234bb055330e618ea545']);
+let ownerToken='';const authHeaders=()=>({Authorization:'Bearer '+ownerToken});
 const verifiedApi=()=>{if(apiConnectionVerified!==true||typeof apiOrigin!=='string')return null;try{const u=new URL(apiOrigin);return u.protocol==='https:'&&u.origin===apiOrigin?u.origin:null}catch{return null}};
 const state={tqf:null,schedule:null},versions={tqf:0,schedule:0};let ready=false,active=null,revision=0;const cooldowns=new Map();const cooling=pair=>(cooldowns.get(pair)||0)>Date.now();
 const checkpointKey=pair=>'dcb-hydrogen-batch-checkpoint-v1:'+pair;
@@ -21,7 +22,7 @@ function update(){
  if(merged.status!=='source-ready'){status('เอกสารทั้งสองฉบับไม่ตรงกันหรือข้อมูลไม่ครบ',true);return}
  const pair=state.tqf.document.sha256+':'+state.schedule.document.sha256;
  if(!allowed.has(pair)){status('อ่านเอกสารบนเครื่องแล้ว แต่รุ่นทดลองยังไม่อนุญาตให้ส่งไฟล์คู่นี้ไปยัง AI',true);return}
- if(!ready){status('อ่านเอกสารสำเร็จ แต่ระบบ AI ยังไม่ได้เชื่อมต่อกับเว็บไซต์นี้',true);return}
+ if(!ready){status(verifiedApi()?'กรุณาเชื่อมต่อด้วยรหัสเข้าใช้งานส่วนตัว':'อ่านเอกสารสำเร็จ แต่ระบบ AI ยังไม่ได้เชื่อมต่อกับเว็บไซต์นี้',true);return}
  const prior=saved(pair),exhausted=prior?.calls>=8&&prior.retained<15+merged.clos.length;$('clear-checkpoint').hidden=!prior||!!active;$('convert').textContent=exhausted?'ครบโควตางาน':prior?'สร้างต่อจากจุดที่หยุด':'สร้างผลลัพธ์';status(active?'กำลังสร้างผลลัพธ์…':exhausted?'ครบโควตา 8 คำขอของงานนี้แล้ว · จุดบันทึกยังคงอยู่':prior?'มีจุดบันทึก '+prior.retained+' ขั้นตอน · กดสร้างต่อได้':'เอกสารพร้อมสร้างผลลัพธ์');$('convert').disabled=!!active||exhausted||cooling(pair);
 }
 for(const role of ['tqf','schedule'])$(role).addEventListener('change',async()=>{
@@ -30,7 +31,8 @@ for(const role of ['tqf','schedule'])$(role).addEventListener('change',async()=>
  try{const parsed=await parseLocalPDF(file,role);if(v!==versions[role])return;state[role]=parsed;label.className='file-state ok';label.textContent='✓ '+file.name+' · '+parsed.pages+' หน้า';update();}
  catch{if(v!==versions[role])return;state[role]=null;label.className='file-state error';label.textContent='อ่านไฟล์ไม่ได้ กรุณาเลือก PDF ที่มีข้อความและขนาดไม่เกิน 20 MB';update();status('ตรวจสอบไฟล์แล้วลองเลือกใหม่',true)}
 });
-async function checkStatus(){const api=verifiedApi();if(!api){ready=false;update();return}try{const response=await fetch(api+'/api/hydrogen-batched-status',{cache:'no-store',credentials:'include',redirect:'error'});ready=response.ok&&(await response.json()).ready===true}catch{ready=false}update()}
+async function checkStatus(){const api=verifiedApi();$('owner-access').hidden=!api;if(!api||!ownerToken){ready=false;update();return}try{const response=await fetch(api+'/api/hydrogen-batched-status',{cache:'no-store',credentials:'omit',redirect:'error',headers:authHeaders()});ready=response.ok&&(await response.json()).ready===true}catch{ready=false}update()}
+$('owner-connect').addEventListener('click',async()=>{ownerToken=$('owner-token').value.trim();$('owner-token').value='';if(ownerToken.length<32){ownerToken='';status('รหัสเข้าใช้งานไม่ถูกต้อง',true);return}await checkStatus();if(!ready){ownerToken='';status('เชื่อมต่อไม่ได้ กรุณาตรวจสอบรหัสและสถานะระบบ',true)}});
 checkStatus();
 $('clear-checkpoint').addEventListener('click',()=>{const pair=state.tqf?.document.sha256+':'+state.schedule?.document.sha256;if(!active&&allowed.has(pair)&&saved(pair)&&confirm('ล้างจุดบันทึกแล้วเริ่มงานใหม่ทั้งหมดหรือไม่? งานเดิมจะไม่ได้ใช้ต่อ')){removeSaved(pair);clearResult();update()}});
 $('cancel').addEventListener('click',()=>{clearResult();update();status('ยกเลิกแล้ว')});
@@ -55,7 +57,7 @@ $('convert').addEventListener('click',async()=>{
  if(active||$('convert').disabled||!verifiedApi())return;const pair=state.tqf?.document.sha256+':'+state.schedule?.document.sha256;if(!allowed.has(pair))return;
  const merged=mergeCourseSources(state.tqf,state.schedule);if(merged.status!=='source-ready')return;
  clearResult();const rev=revision,controller=new AbortController();active=controller;$('clear-checkpoint').hidden=true;$('convert').disabled=true;$('cancel').hidden=false;$('progress').hidden=false;$('progress-bar').style.width='4%';$('progress-text').textContent='กำลังตรวจสอบเอกสาร…';status('กำลังสร้างผลลัพธ์…');let got=false;
- try{const response=await fetch(verifiedApi()+'/api/hydrogen-batched-mapping',{method:'POST',credentials:'include',redirect:'error',headers:{'content-type':'application/json'},body:JSON.stringify({classification:'synthetic-public',tqf:state.tqf,schedule:state.schedule,checkpoint:saved(pair)?.token}),signal:controller.signal});
+ try{const response=await fetch(verifiedApi()+'/api/hydrogen-batched-mapping',{method:'POST',credentials:'omit',redirect:'error',headers:{'content-type':'application/json',...authHeaders()},body:JSON.stringify({classification:'synthetic-public',tqf:state.tqf,schedule:state.schedule,checkpoint:saved(pair)?.token}),signal:controller.signal});
  if(response.status===409){cooldowns.set(pair,Date.now()+15000);throw Error('ONE_COURSE_AT_A_TIME')}
  if(response.status===400){const error=await response.json().catch(()=>({}));if(error.error==='CHECKPOINT_INVALID_OR_EXPIRED'){removeSaved(pair);throw Error('CHECKPOINT_INVALID_OR_EXPIRED')}}
  if(!response.ok||!response.headers.get('content-type')?.includes('ndjson'))throw Error('START_FAILED');
