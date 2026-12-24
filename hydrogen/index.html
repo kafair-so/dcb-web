@@ -1,0 +1,21 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>dCB · สร้างตารางผลลัพธ์รายวิชา</title><link rel="stylesheet" href="./style.css"></head>
+<body><header><div class="brand"><div class="logo" aria-hidden="true"><span></span><span></span><span></span></div><div><strong>dCB</strong><small>d-Learning Course Builder</small></div></div><span class="private">ต้นแบบสาธารณะ · ไฟล์สมมติเท่านั้น</span></header>
+<main>
+<section class="intro"><div><p class="eyebrow">COURSE BLUEPRINT</p><h1>สร้างตารางผลลัพธ์รายวิชา</h1><p>อัปโหลด มคอ.3 และ Course Schedule เพื่อสร้างความสัมพันธ์ CLO – LO – SLO – KSEC จากเอกสารทั้งสองฉบับ</p></div><div class="step-chip"><b>01</b> อัปโหลด <span>·</span> <b>02</b> สร้างผลลัพธ์</div></section>
+<section class="panel" aria-labelledby="upload-heading">
+<h2 id="upload-heading">อัปโหลดเอกสารรายวิชา</h2>
+<p class="sub">PDF ขนาดไม่เกิน 20 MB ต่อไฟล์</p>
+<div class="upload-grid">
+<label class="upload"><div class="upload-icon" aria-hidden="true">PDF</div><div class="file-title"><strong>มคอ.3</strong><small>ข้อมูลรายวิชา หน่วยกิต และ CLO</small></div><input type="file" id="tqf" accept=".pdf,application/pdf"><span class="file-button">เลือกไฟล์</span><span id="tqf-state" class="file-state">ยังไม่ได้เลือกไฟล์</span></label>
+<label class="upload"><div class="upload-icon" aria-hidden="true">PDF</div><div class="file-title"><strong>Course Schedule</strong><small>แผนการสอน 15 สัปดาห์</small></div><input type="file" id="schedule" accept=".pdf,application/pdf"><span class="file-button">เลือกไฟล์</span><span id="schedule-state" class="file-state">ยังไม่ได้เลือกไฟล์</span></label>
+</div>
+<details class="samples"><summary>ดาวน์โหลดเอกสารสมมติสำหรับลองอัปโหลด</summary><p>ใช้ไฟล์คู่กันเท่านั้น เพื่อให้เว็บทดสอบการอ่านและสร้างผลจาก AI จริง</p><div class="sample-row"><b>CSR246 · การสำรวจข้อมูล</b><a href="./samples/CSR246-TQF.pdf" download>มคอ.3</a><a href="./samples/CSR246-Course-Schedule.pdf" download>Course Schedule</a></div><div class="sample-row"><b>RST327 · สินค้าคงคลังร้านค้าปลีก</b><a href="./samples/RST327-TQF.pdf" download>มคอ.3</a><a href="./samples/RST327-Course-Schedule.pdf" download>Course Schedule</a></div></details>
+<div id="parsed" aria-live="polite"></div>
+<div class="convert-row"><div id="status" class="status" role="status">เลือกเอกสารทั้งสองไฟล์</div><button id="convert" class="primary" disabled>สร้างผลลัพธ์</button><button id="clear-checkpoint" class="secondary" hidden>ล้างจุดบันทึก</button><button id="cancel" class="secondary" hidden>ยกเลิก</button></div>
+<div id="progress" hidden aria-live="polite"><div class="progress-track"><div id="progress-bar"></div></div><p id="progress-text"></p></div>
+<p class="privacy"><b>ข้อจำกัดรุ่นทดลอง Hydrogen (ประมวลผลเป็นชุด):</b> อ่านไฟล์บนเครื่องก่อน ใช้ AI เฉพาะคู่ไฟล์สมมติข้างต้น ไม่ส่งเอกสารจริงของมหาวิทยาลัยไปยัง AI ผลลัพธ์เป็นฉบับร่างสำหรับตรวจสอบ</p>
+</section>
+<section id="result" class="panel" hidden aria-labelledby="result-heading"></section>
+<footer>สำนักการจัดการศึกษาออนไลน์ · dCB</footer>
+</main>
+<script type="module" src="./hydrogen-app.mjs"></script></body></html>
